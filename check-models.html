@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Check AI Models</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; background: #f5f5f5; }
+        h1 { color: #333; }
+        pre { background: #fff; padding: 16px; border-radius: 8px; border: 1px solid #ddd; overflow-x: auto; font-size: 13px; max-height: 70vh; overflow-y: auto; }
+        button { background: #667eea; color: #fff; border: none; padding: 10px 24px; border-radius: 6px; font-size: 16px; cursor: pointer; }
+        button:hover { background: #5a6fd6; }
+        .error { color: #d32f2f; background: #ffebee; padding: 12px; border-radius: 6px; }
+        .loading { color: #666; }
+    </style>
+</head>
+<body>
+    <h1>AI Models</h1>
+    <button id="fetchBtn">Загрузить модели</button>
+    <pre id="output">Нажмите кнопку, чтобы загрузить список моделей...</pre>
+
+    <script>
+        document.getElementById('fetchBtn').addEventListener('click', async () => {
+            const output = document.getElementById('output');
+            output.textContent = 'Загрузка...';
+            output.className = 'loading';
+
+            try {
+                const res = await fetch('https://ai-test.develonica.group/api/models', {
+                    headers: {
+                        'Authorization': 'Bearer sk-6d361e0e3b7148bfa477c4dcf624baec'
+                    }
+                });
+                output.className = '';
+                if (!res.ok) {
+                    output.textContent = `Ошибка ${res.status}: ${res.statusText}\n${await res.text()}`;
+                    output.className = 'error';
+                    return;
+                }
+                const data = await res.json();
+                output.textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                output.className = 'error';
+                output.textContent = 'Ошибка сети или CORS: ' + err.message + '\n\nОткройте этот файл через Live Server или http://, а не file://';
+            }
+        });
+    </script>
+</body>
+</html>
